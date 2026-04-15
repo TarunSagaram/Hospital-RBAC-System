@@ -41,4 +41,13 @@ public class ActivityLogService {
     public List<ActivityLog> getLogsByUser(User user) {
         return activityLogRepository.findByUserOrderByTimestampDesc(user);
     }
+
+    /**
+     * Delete all activity logs for a specific user.
+     * This should be called before deleting a user to avoid foreign key constraint violations.
+     */
+    @Transactional
+    public void deleteLogsByUserId(Long userId) {
+        activityLogRepository.deleteByUserId(userId);
+    }
 }

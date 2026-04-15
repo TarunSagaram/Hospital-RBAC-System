@@ -129,6 +129,10 @@ public class AdminService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
         String uname = user.getUsername();
+        
+        // Delete all activity logs for this user first to satisfy foreign key constraints
+        activityLogService.deleteLogsByUserId(userId);
+        
         userRepository.delete(user);
         activityLogService.log(sessionManager.getCurrentUser(), "DELETE_USER",
                 "Admin deleted user: " + uname);
