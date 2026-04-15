@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.hospital.rbac.controller.AdminController"
+      spacing="0" prefWidth="1200" prefHeight="750"
+      style="-fx-background-color:#F0F4F8;">
+
+    <!-- ── HEADER ── -->
+    <HBox styleClass="dashboard-header" alignment="CENTER_LEFT" spacing="16">
+        <Label text="🏥  Hospital RBAC System" styleClass="header-title"/>
+        <Label text="ADMIN" styleClass="header-role-badge"
+               style="-fx-background-color:rgba(255,255,255,0.25);"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="welcomeLabel" styleClass="welcome-label"/>
+        <Button text="↻ Refresh" styleClass="btn-secondary"
+                onAction="#handleRefresh" style="-fx-pref-height:34px;"/>
+        <Button text="⏻ Logout" styleClass="btn-logout" onAction="#handleLogout"/>
+    </HBox>
+
+    <!-- ── TAB PANE ── -->
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS"
+             style="-fx-padding:16px;">
+
+        <!-- ══════════ TAB 1: USER MANAGEMENT ══════════ -->
+        <Tab text="👥  User Management">
+            <SplitPane orientation="VERTICAL" dividerPositions="0.55">
+
+                <!-- Users Table + Actions -->
+                <VBox spacing="10" style="-fx-padding:16px;">
+                    <Label text="All System Users" styleClass="section-title"/>
+                    <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="userIdCol"       text="ID"        prefWidth="55"/>
+                            <TableColumn fx:id="userNameCol"     text="Username"  prefWidth="150"/>
+                            <TableColumn fx:id="userFullNameCol" text="Full Name" prefWidth="200"/>
+                            <TableColumn fx:id="userRoleCol"     text="Role"      prefWidth="110"/>
+                            <TableColumn fx:id="userEmailCol"    text="Email"     prefWidth="210"/>
+                            <TableColumn fx:id="userStatusCol"   text="Status"    prefWidth="90"/>
+                        </columns>
+                        <placeholder><Label text="No users found." style="-fx-text-fill:#90A4AE;"/></placeholder>
+                    </TableView>
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+                        <Button text="✔ Activate"   styleClass="btn-success"  onAction="#handleActivateUser"/>
+                        <Button text="⊘ Deactivate" styleClass="btn-warning"  onAction="#handleDeactivateUser"/>
+                        <Button text="🗑 Delete"     styleClass="btn-danger"   onAction="#handleDeleteUser"/>
+                        <Label fx:id="userMessageLabel" text=""/>
+                    </HBox>
+                </VBox>
+
+                <!-- Create New User Form -->
+                <VBox spacing="12" style="-fx-padding:16px;-fx-background-color:white;-fx-background-radius:12px;">
+                    <Label text="Create New User" styleClass="section-title"/>
+                    <HBox spacing="12">
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Username *" styleClass="form-label"/>
+                            <TextField fx:id="newUsernameField" promptText="username"/>
+                        </VBox>
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Password *" styleClass="form-label"/>
+                            <PasswordField fx:id="newPasswordField" promptText="password"/>
+                        </VBox>
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Full Name *" styleClass="form-label"/>
+                            <TextField fx:id="newFullNameField" promptText="Full Name"/>
+                        </VBox>
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Email" styleClass="form-label"/>
+                            <TextField fx:id="newEmailField" promptText="email@hospital.com"/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Role" styleClass="form-label"/>
+                            <ComboBox fx:id="newRoleComboBox"/>
+                        </VBox>
+                    </HBox>
+                    <Button text="➕ Create User" styleClass="btn-primary"
+                            onAction="#handleCreateUser" style="-fx-pref-height:38px;"/>
+                </VBox>
+            </SplitPane>
+        </Tab>
+
+        <!-- ══════════ TAB 2: ROLE MANAGEMENT ══════════ -->
+        <Tab text="🔑  Role Management">
+            <SplitPane dividerPositions="0.6">
+
+                <!-- User List for Role Selection -->
+                <VBox spacing="10" style="-fx-padding:16px;">
+                    <Label text="Select User to Change Role" styleClass="section-title"/>
+                    <TableView fx:id="roleUsersTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="roleUserNameCol"    text="User"         prefWidth="300"/>
+                            <TableColumn fx:id="roleCurrentRoleCol" text="Current Role" prefWidth="150"/>
+                        </columns>
+                        <placeholder><Label text="No users found." style="-fx-text-fill:#90A4AE;"/></placeholder>
+                    </TableView>
+                </VBox>
+
+                <!-- Role Assignment Form -->
+                <VBox spacing="16" style="-fx-padding:24px;" alignment="TOP_CENTER">
+                    <Label text="Assign New Role" styleClass="section-title"/>
+
+                    <Label text="1. Select a user from the table on the left."
+                           style="-fx-text-fill:#546E7A;-fx-font-size:13px;" wrapText="true"/>
+                    <Label text="2. Choose the new role below."
+                           style="-fx-text-fill:#546E7A;-fx-font-size:13px;"/>
+                    <Label text="3. Click 'Assign Role' to save."
+                           style="-fx-text-fill:#546E7A;-fx-font-size:13px;"/>
+
+                    <VBox spacing="8">
+                        <Label text="New Role" styleClass="form-label"/>
+                        <ComboBox fx:id="newRoleAssignComboBox" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <Label fx:id="roleMessageLabel" text="" wrapText="true"/>
+
+                    <Button text="🔑 Assign Role" styleClass="btn-primary"
+                            onAction="#handleAssignRole"
+                            style="-fx-pref-height:42px;" maxWidth="Infinity"/>
+
+                    <VBox style="-fx-background-color:#E3F2FD;-fx-background-radius:8px;-fx-padding:12px;" spacing="4">
+                        <Label text="Role Permissions:" style="-fx-font-weight:bold;-fx-font-size:12px;-fx-text-fill:#1565C0;"/>
+                        <Label text="ADMIN    → Full system control"              style="-fx-font-size:12px;-fx-text-fill:#37474F;"/>
+                        <Label text="DOCTOR   → Records + Prescriptions"          style="-fx-font-size:12px;-fx-text-fill:#37474F;"/>
+                        <Label text="NURSE    → Records (read) + Appointments"    style="-fx-font-size:12px;-fx-text-fill:#37474F;"/>
+                        <Label text="PATIENT  → Own records + Booking"            style="-fx-font-size:12px;-fx-text-fill:#37474F;"/>
+                    </VBox>
+                </VBox>
+            </SplitPane>
+        </Tab>
+
+        <!-- ══════════ TAB 3: ACTIVITY MONITOR ══════════ -->
+        <Tab text="📊  Activity Monitor">
+            <VBox spacing="10" style="-fx-padding:16px;">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="System Activity Log" styleClass="section-title"/>
+                    <Label text="(All user actions — newest first)"
+                           style="-fx-text-fill:#90A4AE;-fx-font-size:12px;-fx-font-style:italic;"/>
+                </HBox>
+                <TableView fx:id="logsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="logTimeCol"    text="Timestamp"  prefWidth="160"/>
+                        <TableColumn fx:id="logUserCol"    text="User"       prefWidth="160"/>
+                        <TableColumn fx:id="logActionCol"  text="Action"     prefWidth="180"/>
+                        <TableColumn fx:id="logDetailsCol" text="Details"    prefWidth="500"/>
+                    </columns>
+                    <placeholder><Label text="No activity logs yet." style="-fx-text-fill:#90A4AE;"/></placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+    </TabPane>
+</VBox>

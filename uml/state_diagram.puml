@@ -1,0 +1,191 @@
+@startuml Hospital_RBAC_State_Diagram
+!theme plain
+skinparam state {
+    BackgroundColor #E3F2FD
+    BorderColor #1565C0
+    FontColor #1A1A2E
+    FontSize 13
+    ArrowColor #1565C0
+}
+skinparam note {
+    BackgroundColor #FFF9C4
+    BorderColor #F9A825
+}
+
+title Hospital Role-Based Access Control System\nState Diagram\n(User Session + Appointment Lifecycle)
+
+' ══════════════════════════════════════════════
+'  PART 1: USER SESSION STATE MACHINE
+' ══════════════════════════════════════════════
+
+state "USER SESSION STATE MACHINE" as SESSION_SM {
+
+    [*] --> LOGGED_OUT : Application Start
+
+    state LOGGED_OUT {
+        [*] --> SHOWING_LOGIN
+        SHOWING_LOGIN : Display login/register screen
+        SHOWING_LOGIN : Entry / Load Login.fxml
+        SHOWING_LOGIN : Entry / Clear any previous session
+    }
+
+    state AUTHENTICATING {
+        [*] --> VALIDATING_INPUT
+        VALIDATING_INPUT : Check non-empty fields
+        VALIDATING_INPUT --> CHECKING_DB : Input Valid
+        VALIDATING_INPUT --> VALIDATION_FAILED : Input Empty
+
+        CHECKING_DB : Query UserRepository
+        CHECKING_DB : Verify BCrypt password
+        CHECKING_DB --> AUTH_SUCCESS : Credentials Match + Active Account
+        CHECKING_DB --> AUTH_FAILED : Credentials Invalid or Account Inactive
+
+        state VALIDATION_FAILED {
+            [*] --> SHOW_FIELD_ERROR
+            SHOW_FIELD_ERROR : Display "Please fill all fields"
+        }
+
+        state AUTH_FAILED {
+            [*] --> SHOW_AUTH_ERROR
+            SHOW_AUTH_ERROR : Display "Invalid username or password"
+        }
+    }
+
+    state AUTHENTICATED {
+        [*] --> ROLE_DETECTION
+        ROLE_DETECTION : Read User.role from DB
+        ROLE_DETECTION : Store in SessionManager
+
+        state DOCTOR_SESSION {
+            [*] --> DOCTOR_DASHBOARD
+            DOCTOR_DASHBOARD : DoctorDashboard loaded
+            DOCTOR_DASHBOARD : Tabs: Records | Prescriptions | Appointments
+            DOCTOR_DASHBOARD --> DOCTOR_DASHBOARD : Add Record / Prescribe / Cancel Appt
+        }
+
+        state NURSE_SESSION {
+            [*] --> NURSE_DASHBOARD
+            NURSE_DASHBOARD : NurseDashboard loaded
+            NURSE_DASHBOARD : Tabs: Records (RO) | Appointments
+            NURSE_DASHBOARD --> NURSE_DASHBOARD : Confirm / Cancel / Schedule Appt
+        }
+
+        state PATIENT_SESSION {
+            [*] --> PATIENT_DASHBOARD
+            PATIENT_DASHBOARD : PatientDashboard loaded
+            PATIENT_DASHBOARD : Tabs: Records | Prescriptions | Book | History
+            PATIENT_DASHBOARD --> PATIENT_DASHBOARD : Book Appointment / View Records
+        }
+
+        state ADMIN_SESSION {
+            [*] --> ADMIN_DASHBOARD
+            ADMIN_DASHBOARD : AdminDashboard loaded
+            ADMIN_DASHBOARD : Tabs: Users | Roles | Activity Log
+            ADMIN_DASHBOARD --> ADMIN_DASHBOARD : CRUD Users / Assign Roles / Monitor
+        }
+
+        ROLE_DETECTION --> DOCTOR_SESSION  : role == DOCTOR
+        ROLE_DETECTION --> NURSE_SESSION   : role == NURSE
+        ROLE_DETECTION --> PATIENT_SESSION : role == PATIENT
+        ROLE_DETECTION --> ADMIN_SESSION   : role == ADMIN
+    }
+
+    LOGGED_OUT    --> AUTHENTICATING : User Submits Login
+    AUTHENTICATING --> LOGGED_OUT    : Auth Failed (stay on login)
+    AUTHENTICATING --> AUTHENTICATED : AUTH_SUCCESS / Set SessionManager
+    AUTHENTICATED  --> LOGGED_OUT    : Logout / Clear SessionManager
+
+    note right of CHECKING_DB
+      BCrypt verification:
+      PasswordUtil.checkPassword(
+        plainText, storedHash)
+    end note
+
+    note right of ROLE_DETECTION
+      SessionManager.getCurrentUser()
+      .getRole() determines dashboard
+    end note
+}
+
+' ══════════════════════════════════════════════
+'  PART 2: APPOINTMENT STATE MACHINE
+' ══════════════════════════════════════════════
+
+state "APPOINTMENT STATE MACHINE" as APPT_SM {
+
+    [*] --> PENDING : Patient books appointment\nor Nurse schedules
+
+    state PENDING {
+        PENDING : status = PENDING
+        PENDING : Entry / Save to DB
+        PENDING : Visible to: Patient, Nurse, Doctor
+    }
+
+    state CONFIRMED {
+        CONFIRMED : status = CONFIRMED
+        CONFIRMED : Entry / Notify update
+        CONFIRMED : Visible to: Patient, Nurse, Doctor
+    }
+
+    state CANCELLED {
+        CANCELLED : status = CANCELLED
+        CANCELLED : Entry / Log cancellation
+        CANCELLED : Final state
+    }
+
+    PENDING   --> CONFIRMED  : Nurse confirms\n[NurseService.confirmAppointment()]
+    PENDING   --> CANCELLED  : Nurse cancels\n[NurseService.cancelAppointment()]\nor Doctor cancels\n[DoctorService.cancelAppointment()]
+    CONFIRMED --> CANCELLED  : Nurse cancels\nor Doctor cancels
+
+    CANCELLED --> [*] : Terminal State
+
+    note bottom of PENDING
+      Default status when created.
+      Patient cannot change status.
+    end note
+
+    note right of CANCELLED
+      Once cancelled, cannot be
+      reverted — must book again.
+    end note
+}
+
+' ══════════════════════════════════════════════
+'  PART 3: USER ACCOUNT STATE MACHINE
+' ══════════════════════════════════════════════
+
+state "USER ACCOUNT STATE MACHINE" as USER_SM {
+
+    [*] --> ACTIVE : Admin creates user\nor User self-registers
+
+    state ACTIVE {
+        ACTIVE : active = true
+        ACTIVE : Can login and use system
+    }
+
+    state INACTIVE {
+        INACTIVE : active = false
+        INACTIVE : Cannot login (blocked at AuthService)
+        INACTIVE : Data preserved in DB
+    }
+
+    state DELETED {
+        DELETED : Permanently removed from DB
+        DELETED : Data cascade deleted
+    }
+
+    ACTIVE   --> INACTIVE : Admin deactivates\n[AdminService.deactivateUser()]
+    INACTIVE --> ACTIVE   : Admin reactivates\n[AdminService.activateUser()]
+    ACTIVE   --> DELETED  : Admin deletes\n[AdminService.deleteUser()]
+    INACTIVE --> DELETED  : Admin deletes\n[AdminService.deleteUser()]
+
+    DELETED --> [*]
+
+    note right of INACTIVE
+      Deactivated users receive:
+      "Account is deactivated.
+       Contact admin." on login.
+    end note
+}
+
+@enduml

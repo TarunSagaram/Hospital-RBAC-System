@@ -1,0 +1,357 @@
+/* ============================================================
+   Hospital RBAC System — Global Stylesheet
+   Design: Modern hospital blue palette, clean typography
+   ============================================================ */
+
+/* ── Google Font (Roboto equivalent using system font stack) ── */
+* {
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* ── Color Palette ─────────────────────────────────────────── */
+/* Primary:   #1565C0 (deep blue)
+   Secondary: #1976D2 (medium blue)
+   Accent:    #0288D1 (sky blue)
+   Light:     #E3F2FD (very light blue)
+   Surface:   #FFFFFF
+   BG:        #F0F4F8
+   Text:      #1A1A2E
+   Muted:     #607D8B
+   Success:   #2E7D32
+   Error:     #C62828
+*/
+
+/* ── Root ──────────────────────────────────────────────────── */
+.root {
+    -fx-background-color: #F0F4F8;
+}
+
+/* ── Login Screen ──────────────────────────────────────────── */
+.login-root {
+    -fx-background-color: linear-gradient(to bottom right, #1565C0, #0288D1);
+}
+
+.login-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 24, 0, 0, 8);
+    -fx-padding: 40px;
+}
+
+.login-brand-panel {
+    -fx-background-color: transparent;
+    -fx-alignment: center;
+}
+
+.login-logo-text {
+    -fx-font-size: 42px;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 4, 0, 0, 2);
+}
+
+.login-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.login-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: rgba(255,255,255,0.85);
+}
+
+.card-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1565C0;
+}
+
+/* ── Form Fields ───────────────────────────────────────────── */
+.text-field, .password-field, .text-area {
+    -fx-background-color: #F8FAFF;
+    -fx-border-color: #CFD8DC;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 14px;
+    -fx-pref-height: 40px;
+}
+
+.text-field:focused, .password-field:focused, .text-area:focused {
+    -fx-border-color: #1565C0;
+    -fx-effect: dropshadow(gaussian, rgba(21,101,192,0.2), 6, 0, 0, 0);
+}
+
+.form-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #37474F;
+}
+
+/* ── Buttons ───────────────────────────────────────────────── */
+.btn-primary {
+    -fx-background-color: #1565C0;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+    -fx-pref-height: 42px;
+    -fx-effect: dropshadow(gaussian, rgba(21,101,192,0.35), 6, 0, 0, 3);
+}
+
+.btn-primary:hover {
+    -fx-background-color: #1976D2;
+    -fx-effect: dropshadow(gaussian, rgba(21,101,192,0.5), 10, 0, 0, 4);
+    -fx-scale-x: 1.01;
+    -fx-scale-y: 1.01;
+}
+
+.btn-primary:pressed {
+    -fx-background-color: #0D47A1;
+    -fx-scale-x: 0.99;
+    -fx-scale-y: 0.99;
+}
+
+.btn-success {
+    -fx-background-color: #2E7D32;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+    -fx-pref-height: 36px;
+}
+
+.btn-success:hover { -fx-background-color: #388E3C; }
+
+.btn-danger {
+    -fx-background-color: #C62828;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+    -fx-pref-height: 36px;
+}
+
+.btn-danger:hover { -fx-background-color: #D32F2F; }
+
+.btn-warning {
+    -fx-background-color: #E65100;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+    -fx-pref-height: 36px;
+}
+
+.btn-warning:hover { -fx-background-color: #F4511E; }
+
+.btn-secondary {
+    -fx-background-color: #607D8B;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+    -fx-pref-height: 36px;
+}
+
+.btn-secondary:hover { -fx-background-color: #78909C; }
+
+.btn-logout {
+    -fx-background-color: transparent;
+    -fx-text-fill: #C62828;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-border-color: #C62828;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+    -fx-pref-height: 34px;
+    -fx-padding: 4px 16px;
+}
+
+.btn-logout:hover {
+    -fx-background-color: #C62828;
+    -fx-text-fill: white;
+}
+
+/* ── Header / Toolbar ────────────────────────────────────────── */
+.dashboard-header {
+    -fx-background-color: linear-gradient(to right, #1565C0, #0288D1);
+    -fx-padding: 12px 24px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 8, 0, 0, 4);
+}
+
+.header-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.header-role-badge {
+    -fx-background-color: rgba(255,255,255,0.2);
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 4px 12px;
+}
+
+.welcome-label {
+    -fx-font-size: 15px;
+    -fx-text-fill: rgba(255,255,255,0.9);
+}
+
+/* ── Tab Pane ───────────────────────────────────────────────── */
+.tab-pane {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab-header-area {
+    -fx-padding: 0px 16px;
+}
+
+.tab-pane .tab {
+    -fx-background-color: transparent;
+    -fx-padding: 10px 20px;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #607D8B;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: white;
+    -fx-text-fill: #1565C0;
+    -fx-background-radius: 8px 8px 0 0;
+}
+
+.tab-pane .tab-content-area {
+    -fx-background-color: white;
+    -fx-background-radius: 0 8px 8px 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);
+}
+
+/* ── Table View ─────────────────────────────────────────────── */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #E0E7EF;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-font-size: 13px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #E3F2FD;
+    -fx-background-radius: 10px 10px 0 0;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1565C0;
+    -fx-font-size: 13px;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-table-cell-border-color: #F0F4F8;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #F8FAFF;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #BBDEFB;
+    -fx-text-fill: #1A1A2E;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #E3F2FD;
+}
+
+/* ── ComboBox ───────────────────────────────────────────────── */
+.combo-box {
+    -fx-background-color: #F8FAFF;
+    -fx-border-color: #CFD8DC;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-pref-height: 40px;
+    -fx-font-size: 13px;
+}
+
+.combo-box:focused { -fx-border-color: #1565C0; }
+
+/* ── DatePicker ─────────────────────────────────────────────── */
+.date-picker {
+    -fx-background-color: #F8FAFF;
+    -fx-border-color: #CFD8DC;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-pref-height: 40px;
+    -fx-font-size: 13px;
+}
+
+/* ── Stat Cards ─────────────────────────────────────────────── */
+.stat-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 4);
+    -fx-padding: 20px;
+    -fx-alignment: center;
+}
+
+.stat-number {
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1565C0;
+}
+
+.stat-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #607D8B;
+}
+
+/* ── Section Headers ─────────────────────────────────────────── */
+.section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1565C0;
+}
+
+.section-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);
+    -fx-padding: 20px;
+}
+
+/* ── Message Labels ─────────────────────────────────────────── */
+.success-label {
+    -fx-text-fill: #2E7D32;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.error-label {
+    -fx-text-fill: #C62828;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+/* ── Separator ──────────────────────────────────────────────── */
+.separator {
+    -fx-background-color: #E0E7EF;
+}
+
+/* ── Scroll Pane ────────────────────────────────────────────── */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}

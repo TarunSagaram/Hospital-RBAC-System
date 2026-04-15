@@ -1,0 +1,165 @@
+@startuml Hospital_RBAC_Use_Case_Diagram
+!theme plain
+skinparam actorStyle awesome
+skinparam usecase {
+    BackgroundColor #E3F2FD
+    BorderColor #1565C0
+    FontColor #1A1A2E
+    FontSize 13
+}
+skinparam actor {
+    BorderColor #1565C0
+    FontColor #1A1A2E
+    FontSize 13
+}
+skinparam packageStyle rectangle
+skinparam package {
+    BackgroundColor #F8FAFF
+    BorderColor #90CAF9
+}
+skinparam ArrowColor #1565C0
+skinparam note {
+    BackgroundColor #FFF9C4
+    BorderColor #F9A825
+}
+
+title Hospital Role-Based Access Control System\nUse Case Diagram
+
+' ─── Actors ───────────────────────────────────────────
+actor "Doctor"        as Doctor        #1565C0
+actor "Nurse"         as Nurse         #00897B
+actor "Patient"       as Patient       #6A1B9A
+actor "Administrator" as Admin         #C62828
+actor "System"        as System        #455A64
+
+' ─── System Boundary ─────────────────────────────────
+rectangle "Hospital RBAC System" {
+
+    ' ── Authentication (shared) ──
+    package "Authentication" {
+        usecase "Register Account"    as UC_Register
+        usecase "Login to System"     as UC_Login
+        usecase "Authenticate User"   as UC_Auth
+        usecase "Identify Role"       as UC_Role
+        usecase "Logout"              as UC_Logout
+    }
+
+    ' ── Doctor Operations ──
+    package "Doctor Operations" {
+        usecase "View All Patient Records"    as UC_D1
+        usecase "Add Medical Record"          as UC_D2
+        usecase "Update Medical Record"       as UC_D3
+        usecase "Prescribe Medication"        as UC_D4
+        usecase "View Own Appointments"       as UC_D5
+        usecase "Cancel Appointment"          as UC_D6
+    }
+
+    ' ── Nurse Operations ──
+    package "Nurse Operations" {
+        usecase "View Patient Records\n(Read-Only)"    as UC_N1
+        usecase "Schedule Appointment"                 as UC_N2
+        usecase "Confirm Appointment"                  as UC_N3
+        usecase "Cancel Appointment"                   as UC_N4
+        usecase "View All Appointments"                as UC_N5
+    }
+
+    ' ── Patient Operations ──
+    package "Patient Operations" {
+        usecase "View Own Medical Records"   as UC_P1
+        usecase "View Own Prescriptions"     as UC_P2
+        usecase "Book Appointment"           as UC_P3
+        usecase "View Own Appointments"      as UC_P4
+    }
+
+    ' ── Admin Operations ──
+    package "Administrator Operations" {
+        usecase "View All Users"         as UC_A1
+        usecase "Create New User"        as UC_A2
+        usecase "Assign / Change Role"   as UC_A3
+        usecase "Activate / Deactivate User" as UC_A4
+        usecase "Delete User"            as UC_A5
+        usecase "Monitor Activity Logs"  as UC_A6
+    }
+
+    ' ── System Operations ──
+    package "System Operations" {
+        usecase "Log Activity"           as UC_S1
+        usecase "Enforce Role Access"    as UC_S2
+        usecase "Hash Password (BCrypt)" as UC_S3
+        usecase "Persist Data (JPA/H2)"  as UC_S4
+    }
+}
+
+' ─── Relationships: Authentication ─────────────────────
+Doctor  --> UC_Login
+Nurse   --> UC_Login
+Patient --> UC_Login
+Admin   --> UC_Login
+
+Doctor  --> UC_Register
+Nurse   --> UC_Register
+Patient --> UC_Register
+
+UC_Login ..> UC_Auth   : <<include>>
+UC_Auth  ..> UC_Role   : <<include>>
+
+Doctor  --> UC_Logout
+Nurse   --> UC_Logout
+Patient --> UC_Logout
+Admin   --> UC_Logout
+
+' ─── Relationships: Doctor ─────────────────────────────
+Doctor --> UC_D1
+Doctor --> UC_D2
+Doctor --> UC_D3
+Doctor --> UC_D4
+Doctor --> UC_D5
+Doctor --> UC_D6
+
+' ─── Relationships: Nurse ──────────────────────────────
+Nurse --> UC_N1
+Nurse --> UC_N2
+Nurse --> UC_N3
+Nurse --> UC_N4
+Nurse --> UC_N5
+
+' ─── Relationships: Patient ────────────────────────────
+Patient --> UC_P1
+Patient --> UC_P2
+Patient --> UC_P3
+Patient --> UC_P4
+
+' ─── Relationships: Admin ──────────────────────────────
+Admin --> UC_A1
+Admin --> UC_A2
+Admin --> UC_A3
+Admin --> UC_A4
+Admin --> UC_A5
+Admin --> UC_A6
+
+' ─── System logs all operations ────────────────────────
+UC_D1 ..> UC_S1 : <<include>>
+UC_D2 ..> UC_S1 : <<include>>
+UC_D4 ..> UC_S1 : <<include>>
+UC_N2 ..> UC_S1 : <<include>>
+UC_P3 ..> UC_S1 : <<include>>
+UC_A2 ..> UC_S1 : <<include>>
+UC_A3 ..> UC_S1 : <<include>>
+
+System --> UC_S1
+System --> UC_S2
+System --> UC_S3
+System --> UC_S4
+
+UC_Login ..> UC_S2 : <<extend>>
+UC_D2    ..> UC_S2 : <<extend>>
+
+note right of UC_S2
+  Role enforcement occurs at the
+  Service layer (DoctorService,
+  NurseService, PatientService,
+  AdminService) via assertRole()
+  method on every operation.
+end note
+
+@enduml

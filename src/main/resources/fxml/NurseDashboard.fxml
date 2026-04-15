@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.hospital.rbac.controller.NurseController"
+      spacing="0" prefWidth="1100" prefHeight="700"
+      style="-fx-background-color:#F0F4F8;">
+
+    <!-- ── HEADER ── -->
+    <HBox styleClass="dashboard-header" alignment="CENTER_LEFT" spacing="16">
+        <Label text="🏥  Hospital RBAC System" styleClass="header-title"/>
+        <Label text="NURSE" styleClass="header-role-badge"
+               style="-fx-background-color:rgba(255,255,255,0.25);"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="welcomeLabel" styleClass="welcome-label"/>
+        <Button text="↻ Refresh" styleClass="btn-secondary"
+                onAction="#handleRefresh" style="-fx-pref-height:34px;"/>
+        <Button text="⏻ Logout" styleClass="btn-logout" onAction="#handleLogout"/>
+    </HBox>
+
+    <!-- ── TAB PANE ── -->
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS"
+             style="-fx-padding:16px;">
+
+        <!-- ══════════ TAB 1: PATIENT RECORDS (Read-Only) ══════════ -->
+        <Tab text="📋  Patient Records">
+            <VBox spacing="10" style="-fx-padding:16px;">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="All Patient Records" styleClass="section-title"/>
+                    <Label text="(Read-Only View)"
+                           style="-fx-text-fill:#90A4AE;-fx-font-size:12px;-fx-font-style:italic;"/>
+                </HBox>
+                <TableView fx:id="recordsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="recPatientCol"   text="Patient"    prefWidth="180"/>
+                        <TableColumn fx:id="recDiagnosisCol" text="Diagnosis"  prefWidth="220"/>
+                        <TableColumn fx:id="recTreatmentCol" text="Treatment"  prefWidth="220"/>
+                        <TableColumn fx:id="recDoctorCol"    text="Doctor"     prefWidth="180"/>
+                        <TableColumn fx:id="recDateCol"      text="Date"       prefWidth="160"/>
+                    </columns>
+                    <placeholder><Label text="No patient records found." style="-fx-text-fill:#90A4AE;"/></placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ══════════ TAB 2: APPOINTMENTS ══════════ -->
+        <Tab text="📅  Appointments">
+            <SplitPane orientation="VERTICAL" dividerPositions="0.55">
+
+                <!-- All Appointments Table -->
+                <VBox spacing="10" style="-fx-padding:16px;">
+                    <Label text="All Appointments" styleClass="section-title"/>
+                    <TableView fx:id="appointmentsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="apptPatientCol" text="Patient"     prefWidth="200"/>
+                            <TableColumn fx:id="apptDoctorCol"  text="Doctor"      prefWidth="200"/>
+                            <TableColumn fx:id="apptDateCol"    text="Date &amp; Time" prefWidth="180"/>
+                            <TableColumn fx:id="apptStatusCol"  text="Status"      prefWidth="130"/>
+                        </columns>
+                        <placeholder><Label text="No appointments found." style="-fx-text-fill:#90A4AE;"/></placeholder>
+                    </TableView>
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+                        <Button text="✔ Confirm Selected"  styleClass="btn-success"
+                                onAction="#handleConfirmAppointment"/>
+                        <Button text="❌ Cancel Selected"   styleClass="btn-danger"
+                                onAction="#handleCancelAppointment"/>
+                        <Label fx:id="apptMessageLabel" text=""/>
+                    </HBox>
+                </VBox>
+
+                <!-- Schedule New Appointment Form -->
+                <VBox spacing="12" style="-fx-padding:16px;-fx-background-color:white;-fx-background-radius:12px;">
+                    <Label text="Schedule New Appointment" styleClass="section-title"/>
+                    <HBox spacing="12">
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Patient" styleClass="form-label"/>
+                            <ComboBox fx:id="apptPatientComboBox" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Doctor" styleClass="form-label"/>
+                            <ComboBox fx:id="apptDoctorComboBox" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Date *" styleClass="form-label"/>
+                            <DatePicker fx:id="apptDatePicker" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Notes" styleClass="form-label"/>
+                            <TextField fx:id="apptNotesField" promptText="Reason for visit"/>
+                        </VBox>
+                    </HBox>
+                    <Button text="📅 Schedule Appointment" styleClass="btn-primary"
+                            onAction="#handleScheduleAppointment" style="-fx-pref-height:38px;"/>
+                </VBox>
+            </SplitPane>
+        </Tab>
+    </TabPane>
+</VBox>

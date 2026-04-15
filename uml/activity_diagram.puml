@@ -1,0 +1,186 @@
+@startuml Hospital_RBAC_Activity_Diagram
+!theme plain
+skinparam activityFontSize 13
+skinparam activity {
+    BackgroundColor #E3F2FD
+    BorderColor #1565C0
+    FontColor #1A1A2E
+}
+skinparam activityDiamond {
+    BackgroundColor #FFF9C4
+    BorderColor #F9A825
+    FontColor #1A1A2E
+}
+skinparam arrowColor #1565C0
+skinparam note {
+    BackgroundColor #F3E5F5
+    BorderColor #7B1FA2
+}
+
+title Hospital Role-Based Access Control System\nActivity Diagram — System Login & Role-Based Operation Flow
+
+|#E8EAF6|User|
+|#E3F2FD|System|
+|#E8F5E9|Database|
+
+start
+
+|User|
+:Open Hospital RBAC Application;
+
+|System|
+:Display Login Screen\n(Username + Password fields);
+
+|User|
+:Enter Credentials\n(username, password);
+
+|System|
+:Validate Input\n(non-empty fields);
+
+if (Fields Empty?) then (yes)
+    :Show Validation Error\n"Please fill all fields";
+
+    |User|
+    :Re-enter Credentials;
+    note right
+      Returns to input step
+    end note
+    -[#C62828]->
+else (no)
+    :Call AuthService.login(username, password);
+endif
+
+|#E8F5E9|Database|
+:Query User by Username\n(UserRepository.findByUsername());
+
+if (User Not Found?) then (yes)
+    |System|
+    :Throw InvalidCredentialsException;
+    :Show Error Message\n"Invalid username or password";
+    |User|
+    -[#C62828]->
+    :Retry Login;
+else (no)
+    |System|
+    :Validate BCrypt Password\n(PasswordUtil.checkPassword());
+
+    if (Password Incorrect?) then (yes)
+        :Show Error Message\n"Invalid username or password";
+        |User|
+        -[#C62828]->
+        :Retry Login;
+    else (no)
+        if (Account Deactivated?) then (yes)
+            :Show Error\n"Account deactivated. Contact admin.";
+            |User|
+            -[#C62828]->
+            :Contact Admin;
+        else (no)
+            |System|
+            :Store User in SessionManager;
+            :Log Action "LOGIN" → ActivityLog;
+
+            |#E8F5E9|Database|
+            :Save ActivityLog Entry;
+
+            |System|
+            :Read User.role;
+
+            if (Role == DOCTOR?) then (yes)
+                :Load DoctorDashboard.fxml;
+                |User|
+                fork
+                    :View All Patient Records;
+                    |System|
+                    :DoctorService.getAllPatientRecords();
+                    :assertDoctor() → OK;
+                    |#E8F5E9|Database|
+                    :Fetch PatientRecord entities;
+                fork again
+                    |User|
+                    :Add Medical Record;
+                    |System|
+                    :DoctorService.addPatientRecord();
+                    :Save PatientRecord + Log;
+                fork again
+                    |User|
+                    :Prescribe Medication;
+                    |System|
+                    :DoctorService.prescribeMedication();
+                    :Save Prescription + Log;
+                fork again
+                    |User|
+                    :Cancel Appointment;
+                    |System|
+                    :DoctorService.cancelAppointment();
+                    :Update Status → CANCELLED;
+                end fork
+
+            elseif (Role == NURSE?) then (yes)
+                :Load NurseDashboard.fxml;
+                |User|
+                fork
+                    :View Patient Records (Read-Only);
+                    |System|
+                    :NurseService.getAllPatientRecords();
+                    :assertNurse() → OK;
+                fork again
+                    |User|
+                    :Manage Appointments;
+                    |System|
+                    :NurseService.confirmAppointment()\nor cancelAppointment()\nor scheduleAppointment();
+                    :Update Appointment Status + Log;
+                end fork
+
+            elseif (Role == PATIENT?) then (yes)
+                :Load PatientDashboard.fxml;
+                |User|
+                fork
+                    :View Own Records;
+                    |System|
+                    :PatientService.getMyRecords();
+                    :assertPatient() → OK;
+                    note right: Data isolation enforced:\nonly own records returned
+                fork again
+                    |User|
+                    :Book Appointment;
+                    |System|
+                    :PatientService.bookAppointment();
+                    :Create Appointment (PENDING) + Log;
+                fork again
+                    |User|
+                    :View Own Prescriptions;
+                    |System|
+                    :PatientService.getMyPrescriptions();
+                end fork
+
+            elseif (Role == ADMIN?) then (yes)
+                :Load AdminDashboard.fxml;
+                |User|
+                fork
+                    :Manage Users;
+                    |System|
+                    :AdminService.createUser()\nor updateUserRole()\nor deactivateUser()\nor deleteUser();
+                    :assertAdmin() → OK;
+                    :Persist Changes + Log;
+                fork again
+                    |User|
+                    :Monitor Activity Logs;
+                    |System|
+                    :AdminService.getAllActivityLogs();
+                    :Fetch all ActivityLog entries;
+                end fork
+            endif
+
+            |User|
+            :Click Logout;
+            |System|
+            :SessionManager.clearSession();
+            :Load Login Screen;
+        endif
+    endif
+endif
+
+stop
+
+@enduml

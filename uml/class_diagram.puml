@@ -1,0 +1,368 @@
+@startuml Hospital_RBAC_Class_Diagram
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #1565C0
+    ArrowColor #1565C0
+    FontSize 13
+    HeaderBackgroundColor #E3F2FD
+}
+skinparam stereotypeCBackgroundColor #BBDEFB
+skinparam package {
+    BackgroundColor #F8FAFF
+    BorderColor #90CAF9
+}
+skinparam note {
+    BackgroundColor #FFF9C4
+    BorderColor #F9A825
+}
+
+title Hospital Role-Based Access Control System\nClass Diagram (MVC Architecture)
+
+' ──────────────────────────────────────
+'  ENUMERATIONS
+' ──────────────────────────────────────
+package "Enumerations" {
+    enum Role {
+        DOCTOR
+        NURSE
+        PATIENT
+        ADMIN
+    }
+
+    enum AppointmentStatus {
+        PENDING
+        CONFIRMED
+        CANCELLED
+    }
+}
+
+' ──────────────────────────────────────
+'  MODEL LAYER (JPA Entities)
+' ──────────────────────────────────────
+package "Model Layer (Entities)" {
+
+    class User {
+        - id : Long
+        - username : String
+        - password : String
+        - role : Role
+        - fullName : String
+        - email : String
+        - createdAt : LocalDateTime
+        - active : boolean
+        + getId() : Long
+        + getUsername() : String
+        + getRole() : Role
+        + getFullName() : String
+        + isActive() : boolean
+    }
+
+    class PatientRecord {
+        - id : Long
+        - diagnosis : String
+        - treatment : String
+        - notes : String
+        - createdAt : LocalDateTime
+        - updatedAt : LocalDateTime
+        + getDiagnosis() : String
+        + getTreatment() : String
+        + getPatient() : User
+        + getCreatedBy() : User
+    }
+
+    class Appointment {
+        - id : Long
+        - scheduledAt : LocalDateTime
+        - status : AppointmentStatus
+        - notes : String
+        - createdAt : LocalDateTime
+        + getPatient() : User
+        + getDoctor() : User
+        + getStatus() : AppointmentStatus
+        + setStatus(s : AppointmentStatus) : void
+    }
+
+    class Prescription {
+        - id : Long
+        - medication : String
+        - dosage : String
+        - instructions : String
+        - prescribedAt : LocalDateTime
+        + getMedication() : String
+        + getDosage() : String
+        + getPatient() : User
+        + getDoctor() : User
+    }
+
+    class ActivityLog {
+        - id : Long
+        - action : String
+        - details : String
+        - timestamp : LocalDateTime
+        + getUser() : User
+        + getAction() : String
+        + getTimestamp() : LocalDateTime
+    }
+}
+
+' ──────────────────────────────────────
+'  REPOSITORY LAYER (Spring Data JPA)
+' ──────────────────────────────────────
+package "Repository Layer" {
+
+    interface UserRepository {
+        + findByUsername(u : String) : Optional<User>
+        + findByRole(r : Role) : List<User>
+        + existsByUsername(u : String) : boolean
+        + findByActiveTrue() : List<User>
+    }
+
+    interface PatientRecordRepository {
+        + findByPatient(p : User) : List<PatientRecord>
+        + findByCreatedBy(d : User) : List<PatientRecord>
+        + findByPatientOrderByCreatedAtDesc(p : User) : List<PatientRecord>
+    }
+
+    interface AppointmentRepository {
+        + findByPatient(p : User) : List<Appointment>
+        + findByDoctor(d : User) : List<Appointment>
+        + findByStatus(s : AppointmentStatus) : List<Appointment>
+        + findAllByOrderByScheduledAtDesc() : List<Appointment>
+    }
+
+    interface PrescriptionRepository {
+        + findByPatient(p : User) : List<Prescription>
+        + findByDoctor(d : User) : List<Prescription>
+        + findByPatientOrderByPrescribedAtDesc(p : User) : List<Prescription>
+    }
+
+    interface ActivityLogRepository {
+        + findAllByOrderByTimestampDesc() : List<ActivityLog>
+        + findByUserOrderByTimestampDesc(u : User) : List<ActivityLog>
+    }
+}
+
+' ──────────────────────────────────────
+'  SERVICE LAYER (Business Logic)
+' ──────────────────────────────────────
+package "Service Layer" {
+
+    class AuthService {
+        - userRepository : UserRepository
+        - passwordUtil : PasswordUtil
+        - activityLogService : ActivityLogService
+        + register(username, password, role, fullName, email) : User
+        + login(username, password) : User
+        - assertUnique(username) : void
+    }
+
+    class DoctorService {
+        - patientRecordRepository : PatientRecordRepository
+        - prescriptionRepository : PrescriptionRepository
+        - appointmentRepository : AppointmentRepository
+        - sessionManager : SessionManager
+        + getAllPatientRecords() : List<PatientRecord>
+        + addPatientRecord(patient, diagnosis, treatment, notes) : PatientRecord
+        + updatePatientRecord(id, diagnosis, treatment, notes) : PatientRecord
+        + prescribeMedication(patient, med, dosage, instr) : Prescription
+        + cancelAppointment(id) : Appointment
+        + getMyAppointments() : List<Appointment>
+        + getAllPatients() : List<User>
+        - assertDoctor() : void
+    }
+
+    class NurseService {
+        - patientRecordRepository : PatientRecordRepository
+        - appointmentRepository : AppointmentRepository
+        - sessionManager : SessionManager
+        + getAllPatientRecords() : List<PatientRecord>
+        + getAllAppointments() : List<Appointment>
+        + confirmAppointment(id) : Appointment
+        + cancelAppointment(id) : Appointment
+        + scheduleAppointment(patient, doctor, dateTime, notes) : Appointment
+        - assertNurse() : void
+    }
+
+    class PatientService {
+        - patientRecordRepository : PatientRecordRepository
+        - prescriptionRepository : PrescriptionRepository
+        - appointmentRepository : AppointmentRepository
+        - sessionManager : SessionManager
+        + getMyRecords() : List<PatientRecord>
+        + getMyPrescriptions() : List<Prescription>
+        + bookAppointment(doctorId, scheduledAt, notes) : Appointment
+        + getMyAppointments() : List<Appointment>
+        + getAvailableDoctors() : List<User>
+        - assertPatient() : void
+    }
+
+    class AdminService {
+        - userRepository : UserRepository
+        - activityLogService : ActivityLogService
+        - sessionManager : SessionManager
+        + getAllUsers() : List<User>
+        + createUser(username, password, role, fullName, email) : User
+        + updateUserRole(userId, newRole) : User
+        + deactivateUser(userId) : void
+        + activateUser(userId) : void
+        + deleteUser(userId) : void
+        + getAllActivityLogs() : List<ActivityLog>
+        - assertAdmin() : void
+    }
+
+    class ActivityLogService {
+        - activityLogRepository : ActivityLogRepository
+        + log(user, action, details) : void
+        + getAllLogs() : List<ActivityLog>
+        + getLogsByUser(user) : List<ActivityLog>
+    }
+}
+
+' ──────────────────────────────────────
+'  CONTROLLER LAYER (JavaFX)
+' ──────────────────────────────────────
+package "Controller Layer (JavaFX)" {
+
+    class LoginController {
+        - authService : AuthService
+        - sessionManager : SessionManager
+        + initialize() : void
+        + handleLogin() : void
+        + handleRegister() : void
+        - loadDashboard(role : Role) : void
+    }
+
+    class DoctorController {
+        - doctorService : DoctorService
+        - sessionManager : SessionManager
+        + initialize() : void
+        + handleAddRecord() : void
+        + handlePrescribe() : void
+        + handleCancelAppointment() : void
+        + handleLogout() : void
+    }
+
+    class NurseController {
+        - nurseService : NurseService
+        - sessionManager : SessionManager
+        + initialize() : void
+        + handleScheduleAppointment() : void
+        + handleConfirmAppointment() : void
+        + handleCancelAppointment() : void
+        + handleLogout() : void
+    }
+
+    class PatientController {
+        - patientService : PatientService
+        - sessionManager : SessionManager
+        + initialize() : void
+        + handleBookAppointment() : void
+        + handleLogout() : void
+    }
+
+    class AdminController {
+        - adminService : AdminService
+        - sessionManager : SessionManager
+        + initialize() : void
+        + handleCreateUser() : void
+        + handleAssignRole() : void
+        + handleDeactivateUser() : void
+        + handleDeleteUser() : void
+        + handleLogout() : void
+    }
+}
+
+' ──────────────────────────────────────
+'  UTILITY CLASSES
+' ──────────────────────────────────────
+package "Utility" {
+
+    class SessionManager {
+        - currentUser : User
+        + setCurrentUser(user : User) : void
+        + getCurrentUser() : User
+        + isLoggedIn() : boolean
+        + clearSession() : void
+    }
+
+    class PasswordUtil {
+        - encoder : BCryptPasswordEncoder
+        + hashPassword(plain : String) : String
+        + checkPassword(plain, hashed : String) : boolean
+    }
+
+    class SpringContext {
+        - context : ApplicationContext
+        + setContext(ctx : ApplicationContext) : void
+        + getContext() : ApplicationContext
+        + getBean(type : Class<T>) : T
+    }
+}
+
+' ──────────────────────────────────────
+'  RELATIONSHIPS
+' ──────────────────────────────────────
+
+' Entity Associations
+User "1" -- "0..*" PatientRecord  : patient >
+User "1" -- "0..*" PatientRecord  : createdBy >
+User "1" -- "0..*" Appointment    : patient >
+User "1" -- "0..*" Appointment    : doctor >
+User "1" -- "0..*" Prescription   : patient >
+User "1" -- "0..*" Prescription   : doctor >
+User "1" -- "0..*" ActivityLog    : user >
+
+User         *-- Role
+Appointment  *-- AppointmentStatus
+
+' Repository → Entity
+UserRepository          ..> User
+PatientRecordRepository ..> PatientRecord
+AppointmentRepository   ..> Appointment
+PrescriptionRepository  ..> Prescription
+ActivityLogRepository   ..> ActivityLog
+
+' Service → Repository
+AuthService         --> UserRepository
+DoctorService       --> PatientRecordRepository
+DoctorService       --> PrescriptionRepository
+DoctorService       --> AppointmentRepository
+DoctorService       --> UserRepository
+NurseService        --> PatientRecordRepository
+NurseService        --> AppointmentRepository
+NurseService        --> UserRepository
+PatientService      --> PatientRecordRepository
+PatientService      --> PrescriptionRepository
+PatientService      --> AppointmentRepository
+PatientService      --> UserRepository
+AdminService        --> UserRepository
+ActivityLogService  --> ActivityLogRepository
+
+' Service → Utility
+AuthService    --> PasswordUtil
+AuthService    --> ActivityLogService
+DoctorService  --> ActivityLogService
+DoctorService  --> SessionManager
+NurseService   --> ActivityLogService
+NurseService   --> SessionManager
+PatientService --> ActivityLogService
+PatientService --> SessionManager
+AdminService   --> ActivityLogService
+AdminService   --> SessionManager
+AdminService   --> PasswordUtil
+
+' Controller → Service
+LoginController  --> AuthService
+LoginController  --> SessionManager
+DoctorController --> DoctorService
+DoctorController --> SessionManager
+NurseController  --> NurseService
+NurseController  --> SessionManager
+PatientController --> PatientService
+PatientController --> SessionManager
+AdminController  --> AdminService
+AdminController  --> SessionManager
+
+@enduml

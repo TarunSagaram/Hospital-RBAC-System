@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.hospital.rbac.controller.PatientController"
+      spacing="0" prefWidth="1100" prefHeight="700"
+      style="-fx-background-color:#F0F4F8;">
+
+    <!-- ── HEADER ── -->
+    <HBox styleClass="dashboard-header" alignment="CENTER_LEFT" spacing="16">
+        <Label text="🏥  Hospital RBAC System" styleClass="header-title"/>
+        <Label text="PATIENT" styleClass="header-role-badge"
+               style="-fx-background-color:rgba(255,255,255,0.25);"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="welcomeLabel" styleClass="welcome-label"/>
+        <Button text="↻ Refresh" styleClass="btn-secondary"
+                onAction="#handleRefresh" style="-fx-pref-height:34px;"/>
+        <Button text="⏻ Logout" styleClass="btn-logout" onAction="#handleLogout"/>
+    </HBox>
+
+    <!-- ── TAB PANE ── -->
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS"
+             style="-fx-padding:16px;">
+
+        <!-- ══════════ TAB 1: MY MEDICAL RECORDS ══════════ -->
+        <Tab text="📋  My Records">
+            <VBox spacing="10" style="-fx-padding:16px;">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="My Medical Records" styleClass="section-title"/>
+                    <Label text="(Your records only — private &amp; secure)"
+                           style="-fx-text-fill:#90A4AE;-fx-font-size:12px;-fx-font-style:italic;"/>
+                </HBox>
+                <TableView fx:id="recordsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="recDiagnosisCol" text="Diagnosis"  prefWidth="250"/>
+                        <TableColumn fx:id="recTreatmentCol" text="Treatment"  prefWidth="250"/>
+                        <TableColumn fx:id="recDoctorCol"    text="Doctor"     prefWidth="200"/>
+                        <TableColumn fx:id="recDateCol"      text="Date"       prefWidth="160"/>
+                    </columns>
+                    <placeholder><Label text="No medical records on file." style="-fx-text-fill:#90A4AE;"/></placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ══════════ TAB 2: MY PRESCRIPTIONS ══════════ -->
+        <Tab text="💊  My Prescriptions">
+            <VBox spacing="10" style="-fx-padding:16px;">
+                <Label text="My Prescriptions" styleClass="section-title"/>
+                <TableView fx:id="prescriptionsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="presMedCol"   text="Medication"   prefWidth="200"/>
+                        <TableColumn fx:id="presDosageCol" text="Dosage"      prefWidth="200"/>
+                        <TableColumn fx:id="presInstrCol"  text="Instructions" prefWidth="250"/>
+                        <TableColumn fx:id="presDateCol"   text="Date"        prefWidth="160"/>
+                    </columns>
+                    <placeholder><Label text="No prescriptions on record." style="-fx-text-fill:#90A4AE;"/></placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ══════════ TAB 3: BOOK APPOINTMENT ══════════ -->
+        <Tab text="📅  Book Appointment">
+            <VBox spacing="0" style="-fx-padding:24px;">
+                <VBox styleClass="section-card" spacing="16" maxWidth="560">
+
+                    <Label text="Book an Appointment with a Doctor" styleClass="section-title"/>
+
+                    <VBox spacing="6">
+                        <Label text="Select Doctor" styleClass="form-label"/>
+                        <ComboBox fx:id="doctorComboBox" maxWidth="Infinity"
+                                  promptText="-- Choose a doctor --"/>
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label text="Preferred Date" styleClass="form-label"/>
+                        <DatePicker fx:id="appointmentDatePicker" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label text="Notes / Reason for Visit" styleClass="form-label"/>
+                        <TextField fx:id="appointmentNotesField"
+                                   promptText="Brief description of symptoms or reason"/>
+                    </VBox>
+
+                    <Label fx:id="bookMessageLabel" text="" wrapText="true"/>
+
+                    <Button text="📅 Book Appointment"
+                            styleClass="btn-primary"
+                            onAction="#handleBookAppointment"
+                            style="-fx-pref-height:42px;"
+                            maxWidth="Infinity"/>
+
+                    <Label text="Note: Appointment status will be PENDING until a nurse confirms it."
+                           style="-fx-text-fill:#90A4AE;-fx-font-size:12px;-fx-font-style:italic;"
+                           wrapText="true"/>
+                </VBox>
+            </VBox>
+        </Tab>
+
+        <!-- ══════════ TAB 4: MY APPOINTMENTS ══════════ -->
+        <Tab text="🗓  My Appointments">
+            <VBox spacing="10" style="-fx-padding:16px;">
+                <Label text="My Appointment History" styleClass="section-title"/>
+                <TableView fx:id="appointmentsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="apptDoctorCol" text="Doctor"      prefWidth="220"/>
+                        <TableColumn fx:id="apptDateCol"   text="Date &amp; Time" prefWidth="180"/>
+                        <TableColumn fx:id="apptStatusCol" text="Status"      prefWidth="130"/>
+                        <TableColumn fx:id="apptNotesCol"  text="Notes"       prefWidth="260"/>
+                    </columns>
+                    <placeholder><Label text="No appointments booked yet." style="-fx-text-fill:#90A4AE;"/></placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+    </TabPane>
+</VBox>
